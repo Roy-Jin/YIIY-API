@@ -1,0 +1,17 @@
+{
+  "name": "yiiy-api",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs ./src",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --minify",
+    "cf-typegen": "wrangler types --env-interface CloudflareBindings"
+  },
+  "dependencies": {
+    "hono": "^4.12.9",
+    "marked": "^17.0.5"
+  },
+  "devDependencies": {
+    "wrangler": "^4.77.0"
+  }
+}

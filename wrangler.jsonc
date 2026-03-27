@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "yiiy-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-03-01",
+  "routes": [
+    {
+      "pattern": "api.yiiy.qzz.io", // replace with your own domain
+      "custom_domain": true
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "bee3cf101af14bd58014f9bdbe2aa8c6" // replace with your own KV namespace ID
+    }
+  ],
+  // "compatibility_flags": [
+  //   "nodejs_compat"
+  // ],
+  // "ai": {
+  //   "binding": "AI"
+  // },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}
