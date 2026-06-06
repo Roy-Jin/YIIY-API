@@ -1,7 +1,6 @@
 import { Hono } from "hono";
 import { basicAuth } from "hono/basic-auth";
 
-import panel from "./panel";
 import init from "./init";
 import kv from "./kv";
 
@@ -34,7 +33,7 @@ admin.use(basicAuth({
 // POST, PUT    /admin/kv/{key}         → 设置键值对
 // DELETE       /admin/kv/{key}         → 删除键值对
 
-admin.route("/", panel);
+admin.all("/ok", async (c) => c.text("OK"));
 admin.route("/init", init);
 admin.route("/kv", kv);
 

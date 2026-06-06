@@ -1,14 +1,8 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import check_maintenance from "./middleware/maintenance";
-import _ROOT from "./ROOT_MD";
-import _404 from "./docs/404_MD";
-import { createError } from "./utils/json_resp";
-
-import marked from "./utils/marked";
 import admin from "./admin";
-import docs from "./docs";
-import api from "./api";
+import v1 from "./v1";
 
 const app = new Hono<{ Bindings: CloudflareBindings }>();
 
@@ -25,17 +19,16 @@ app.use(
         return c.redirect("https://rj-cloud.pages.dev/favicon.ico");
     },
 );
-app.use("/api/*", check_maintenance); // 检查维护模式
-app.use("/docs/*", check_maintenance); // 检查维护模式
+app.use("*", check_maintenance); // 检查维护模式
 
 //------------
 //   路由注册
 //------------
 
-app.get("/", (c) => c.html(marked(_ROOT))); // ROOT
-app.route("/docs", docs); // API 文档
-app.route("/api", api); //  API 路由
+app.get("/", (c) => c.redirect("/docs")); // ROOT -> docs
+app.route("/v1", v1);
+app.route("/api/v1" ,v1); //  V1 路由
 
-app.all("*", (c) => c.html(marked(_404), 404)); // 404
+app.all("*", (c) => c.notFound()); // 404
 
 export default app;

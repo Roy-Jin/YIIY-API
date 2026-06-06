@@ -15,7 +15,7 @@ kv.get("/:key", async (c) => {
     const KV = c.env.KV;
     const key = c.req.param("key");
     const value = await KV.get(key);
-    if (!key || !value) {
+    if (!key || value === null) {
         return c.json(
             createError("NOT_FOUND", "Key not found", { key: key }),
             404,

@@ -18,6 +18,8 @@ init.all("/", async (c) => {
             
             // 初始化 AI 模型配置（空数组）
             await KV.put("AI_MODELS", "[]");
+            // 初始化全局 API Key
+            await KV.put("API_KEY", "");
             
             await KV.put("INITED", "true");
         }
@@ -29,6 +31,7 @@ init.all("/", async (c) => {
                 "MAINTENANCE_MODE",
                 "MAINTENANCE_MESSAGE",
                 "AI_MODELS",
+                "API_KEY",
             ],
         }));
     } catch (error: any) {

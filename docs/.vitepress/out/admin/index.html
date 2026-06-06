@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="initial-scale=1.0, maximum-scale=1.0, user-scalable=no, width=device-width">
+<title>YIIY Admin</title>
+<style>
+:root {
+  --bg: #0b0d14;
+  --surface: #141720;
+  --border: rgba(108,92,231,.15);
+  --text: #e8eaf0;
+  --text2: #7a7f9a;
+  --primary: #6c5ce7;
+  --primary-glow: rgba(108,92,231,.25);
+  --danger: #e74c5c;
+  --success: #2ecc7a;
+  --warn: #f0a030;
+  --radius: 10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+}
+#login{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at center,var(--surface) 0,var(--bg) 70%);
+}
+#login.hidden{display:none}
+.login-box{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:44px 36px 36px;width:340px;text-align:center;
+  box-shadow:0 0 60px var(--primary-glow);
+}
+.login-box h2{font-size:22px;letter-spacing:.5px;margin-bottom:4px}
+.login-box h2 span{color:var(--primary)}
+.login-box p{color:var(--text2);font-size:13px;margin-bottom:28px}
+.login-box input{
+  width:100%;padding:11px 14px;margin-bottom:10px;
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+  color:var(--text);font-size:14px;outline:none;transition:border-color .2s;
+}
+.login-box input:focus{border-color:var(--primary);box-shadow:0 0 20px var(--primary-glow)}
+.login-box .err{color:var(--danger);font-size:13px;min-height:18px;margin-bottom:10px}
+#app{display:none}
+#app.active{display:flex;min-height:100vh}
+aside{
+  width:220px;background:var(--surface);border-right:1px solid var(--border);
+  flex-shrink:0;display:flex;flex-direction:column;
+}
+.sb-brand{padding:22px 20px 18px;border-bottom:1px solid var(--border);font-size:17px;font-weight:700}
+.sb-brand span{color:var(--primary)}
+.sb-nav{flex:1;padding:10px 0}
+.nav-i{
+  display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;
+  color:var(--text2);font-size:14px;transition:all .15s;border-left:3px solid transparent;
+}
+.nav-i:hover{background:rgba(108,92,231,.06);color:var(--text)}
+.nav-i.active{color:var(--primary);border-left-color:var(--primary);background:rgba(108,92,231,.08)}
+.sb-foot{padding:16px 20px;border-top:1px solid var(--border)}
+.btn-lo{width:100%;padding:8px;background:transparent;border:1px solid var(--border);border-radius:var(--radius);color:var(--text2);cursor:pointer;font-size:13px;transition:all .15s}
+.btn-lo:hover{border-color:var(--danger);color:var(--danger)}
+main{flex:1;padding:30px;overflow-y:auto;max-height:100vh}
+.pg{display:none}
+.pg.active{display:block}
+.pg-title{font-size:22px;font-weight:700;margin-bottom:22px;letter-spacing:.3px}
+.cd{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;margin-bottom:14px;transition:border-color .2s;
+}
+.cd:hover{border-color:rgba(108,92,231,.25)}
+.cd-t{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text2);letter-spacing:.3px;text-transform:uppercase}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 18px;
+  border:none;border-radius:var(--radius);font-size:13px;cursor:pointer;
+  transition:all .15s;color:#fff;font-weight:500;
+}
+.btn-p{background:var(--primary)}
+.btn-p:hover{background:#7f71f0;box-shadow:0 0 24px var(--primary-glow)}
+.btn-d{background:var(--danger)}
+.btn-d:hover{background:#d63040}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-o{background:transparent;border:1px solid var(--border);color:var(--text2)}
+.btn-o:hover{border-color:var(--primary);color:var(--primary)}
+.btn-group{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input,textarea,select{
+  width:100%;padding:10px 13px;background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text);font-size:14px;outline:none;
+  transition:border-color .2s;font-family:inherit;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:0 0 20px var(--primary-glow)}
+textarea{resize:vertical;min-height:90px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500}
+.fr{display:flex;gap:12px}
+.fr .fg{flex:1}
+.bdg{display:inline-block;padding:2px 9px;border-radius:5px;font-size:11px;font-weight:600}
+.bdg-g{background:rgba(46,204,122,.12);color:var(--success)}
+.bdg-w{background:rgba(240,160,48,.12);color:var(--warn)}
+.bdg-r{background:rgba(231,76,92,.12);color:var(--danger)}
+.bdg-b{background:rgba(108,92,231,.12);color:var(--primary)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border)}
+th{color:var(--text2);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+tr:hover td{background:rgba(108,92,231,.04)}
+.tda{display:flex;gap:6px}
+.sd{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.sd.on{background:var(--success);box-shadow:0 0 10px rgba(46,204,122,.4)}
+.sd.off{background:var(--text2)}
+#tc{
+  position:fixed;top:20px;right:20px;z-index:2000;display:flex;flex-direction:column;gap:8px;
+}
+.tt{
+  padding:12px 20px;border-radius:var(--radius);font-size:13px;color:#fff;
+  animation:ti .25s ease;max-width:360px;word-break:break-word;
+  box-shadow:0 4px 24px rgba(0,0,0,.3);
+}
+.tt-s{background:var(--success)}
+.tt-e{background:var(--danger)}
+.tt-i{background:var(--primary)}
+@keyframes ti{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.mo{
+  position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.65);
+  display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);
+}
+.mo.hidden{display:none}
+.mo-inner{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:24px;width:500px;max-width:90vw;box-shadow:0 0 60px rgba(0,0,0,.4);
+}
+.mo-t{font-size:16px;font-weight:600;margin-bottom:16px}
+.mo-a{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+@media(max-width:768px){
+  aside{width:56px}
+  .sb-brand,.nav-i span,.sb-foot{display:none}
+  .nav-i{justify-content:center;padding:12px}
+  main{padding:16px;max-height:none}
+  .fr{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="login-box">
+    <h2><span>YIIY</span> Admin</h2>
+    <p>Sign in to manage your instance</p>
+    <input type="text" id="lu" placeholder="Username" autocomplete="username">
+    <input type="password" id="lp" placeholder="Password" autocomplete="current-password">
+    <div class="err" id="le"></div>
+    <button class="btn btn-p" style="width:100%" onclick="login()">Sign In</button>
+  </div>
+</div>
+
+<div id="app">
+  <aside>
+    <div class="sb-brand"><span>YIIY</span> Admin</div>
+    <nav class="sb-nav">
+      <div class="nav-i active" data-p="dashboard" onclick="page('dashboard')">&#9632;<span>Dashboard</span></div>
+      <div class="nav-i" data-p="config" onclick="page('config')">&#9881;<span>Config</span></div>
+      <div class="nav-i" data-p="models" onclick="page('models')">&#9733;<span>Models</span></div>
+      <div class="nav-i" data-p="kv" onclick="page('kv')">&#128203;<span>KV Store</span></div>
+    </nav>
+    <div class="sb-foot"><button class="btn-lo" onclick="logout()">Sign Out</button></div>
+  </aside>
+  <main>
+    <div class="pg active" id="p-dashboard">
+      <h1 class="pg-title">Dashboard</h1>
+      <div class="cd"><div class="cd-t">Status</div><div id="ds-st"></div></div>
+      <div class="cd">
+        <div class="cd-t">Actions</div>
+        <div class="btn-group">
+          <button class="btn btn-p" onclick="initKV()">Initialize KV</button>
+          <button class="btn btn-o" onclick="toggleMaintenance()">Toggle Maintenance</button>
+        </div>
+      </div>
+      <div class="cd"><div class="cd-t">KV Keys</div><div id="ds-keys"></div></div>
+    </div>
+    <div class="pg" id="p-config">
+      <h1 class="pg-title">Configuration</h1>
+      <div class="cd">
+        <div class="cd-t">Basic Auth</div>
+        <p style="color:var(--text2);font-size:13px;margin-bottom:10px">Format: <code>user1:pass1;user2:pass2</code></p>
+        <div class="fg"><textarea id="cfg-auth"></textarea></div>
+        <button class="btn btn-p btn-sm" onclick="saveKV('BASIC_AUTH',val('cfg-auth'))">Save</button>
+      </div>
+      <div class="cd">
+        <div class="cd-t">API Key</div>
+        <p style="color:var(--text2);font-size:13px;margin-bottom:10px">Leave blank to disable key check.</p>
+        <div class="fg"><input id="cfg-apikey" placeholder="sk-xxxx..."></div>
+        <button class="btn btn-p btn-sm" onclick="saveKV('API_KEY',val('cfg-apikey'))">Save</button>
+      </div>
+      <div class="cd">
+        <div class="cd-t">Maintenance</div>
+        <div class="fr">
+          <div class="fg"><label>Mode</label><select id="cfg-mm"><option value="">Off</option><option value="on">On</option></select></div>
+          <div class="fg"><label>Message</label><input id="cfg-msg" placeholder="503 Service Unavailable"></div>
+        </div>
+        <button class="btn btn-p btn-sm" onclick="saveMaintenance()">Save</button>
+      </div>
+    </div>
+    <div class="pg" id="p-models">
+      <h1 class="pg-title">AI Models</h1>
+      <div class="btn-group"><button class="btn btn-p" onclick="modelModal()">Add Model</button></div>
+      <div class="cd" style="padding:0">
+        <div class="tw">
+          <table><thead><tr>
+            <th>ID</th><th>Title</th><th>Created</th><th>Endpoint</th><th>Model</th><th>Key?</th><th>Status</th><th>Actions</th>
+          </tr></thead><tbody id="m-tb"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="pg" id="p-kv">
+      <h1 class="pg-title">KV Store</h1>
+      <div class="btn-group">
+        <button class="btn btn-p" onclick="kvModal()">Add Key</button>
+        <button class="btn btn-o" onclick="loadKV()">Refresh</button>
+      </div>
+      <div class="cd" style="padding:0">
+        <div class="tw">
+          <table><thead><tr><th>Key</th><th>Value</th><th>Actions</th></tr></thead><tbody id="kv-tb"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="mo hidden" id="mo-kv">
+  <div class="mo-inner">
+    <div class="mo-t" id="mo-kv-t">Add Key</div>
+    <div class="fg"><label>Key</label><input id="mo-kv-k" placeholder="MY_KEY"></div>
+    <div class="fg"><label>Value</label><textarea id="mo-kv-v" rows="6" placeholder="value..."></textarea></div>
+    <div class="mo-a">
+      <button class="btn btn-o" onclick="cls('mo-kv')">Cancel</button>
+      <button class="btn btn-p" onclick="saveKvModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="mo hidden" id="mo-m">
+  <div class="mo-inner" style="width:560px">
+    <div class="mo-t" id="mo-m-t">Add Model</div>
+    <div class="fr">
+      <div class="fg"><label>ID</label><input id="mo-m-id" placeholder="gpt-4o"></div>
+      <div class="fg"><label>Title</label><input id="mo-m-ti" placeholder="GPT-4o"></div>
+      <div class="fg"><label>Created</label><input id="mo-m-cr" placeholder="Auto" readonly style="color:var(--text2)"></div>
+    </div>
+    <div class="fg"><label>Endpoint URL</label><input id="mo-m-url" placeholder="https://api.openai.com/v1/chat/completions"></div>
+    <div class="fr">
+      <div class="fg"><label>Model</label><input id="mo-m-m" placeholder="gpt-4o"></div>
+      <div class="fg"><label>API Key</label><input type="password" id="mo-m-ak" placeholder="sk-..."></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Key Required</label><select id="mo-m-kr"><option value="true">Yes</option><option value="false">No</option></select></div>
+      <div class="fg"><label>Status</label><select id="mo-m-d"><option value="false">Enabled</option><option value="true">Disabled</option></select></div>
+    </div>
+    <div class="mo-a">
+      <button class="btn btn-o" onclick="cls('mo-m')">Cancel</button>
+      <button class="btn btn-p" onclick="saveModelModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="tc"></div>
+
+<script>
+// ==== State & Cache ====
+let auth = '';
+const _cache = {};
+
+function _cached(url, fn) {
+  if (!_cache[url]) {
+    const p = fn();
+    _cache[url] = p;
+    p.catch(() => delete _cache[url]);
+  }
+  return _cache[url];
+}
+function flushCache() { Object.keys(_cache).forEach(k => delete _cache[k]); }
+
+// ==== API ====
+async function api(path, opts={}) {
+  const h = { Authorization: auth, 'Content-Type': 'application/json', ...opts.headers };
+  const isGet = !opts.method || opts.method === 'GET';
+  const doFetch = async () => {
+    const r = await fetch(path, { ...opts, headers: h });
+    if (r.status === 401) { logout(); throw Error('Unauthorized'); }
+    const d = await r.json();
+    if (!r.ok) throw Error(d.error?.message || d.error?.code || 'Request failed');
+    return d;
+  };
+  return isGet ? _cached(path, doFetch) : doFetch();
+}
+
+// ==== Toast ====
+function tt(m, t='info') {
+  const el = document.createElement('div');
+  el.className = 'tt tt-'+t[0];
+  el.textContent = m;
+  document.getElementById('tc').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ==== DOM shortcuts ====
+const $ = id => document.getElementById(id);
+const val = id => $(id).value;
+const esc = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+const cls = id => $(id).classList.add('hidden');
+const sh = id => $(id).classList.remove('hidden');
+
+// ==== Auth ====
+async function login() {
+  const u = val('lu').trim(), p = val('lp');
+  if (!u || !p) { $('le').textContent = 'Enter username and password'; return; }
+  auth = 'Basic '+btoa(u+':'+p);
+  try {
+    const r = await fetch('/admin/ok', { headers: { Authorization: auth } });
+    if (r.status === 401 || !r.ok) throw Error();
+    $('login').classList.add('hidden');
+    $('app').classList.add('active');
+    flushCache();
+    loadDash();
+  } catch(e) { auth = ''; $('le').textContent = 'Invalid credentials'; }
+}
+function logout() {
+  auth = ''; flushCache();
+  $('login').classList.remove('hidden');
+  $('app').classList.remove('active');
+  $('lu').value = ''; $('lp').value = ''; $('le').textContent = '';
+}
+$('lp').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('lu').addEventListener('keydown', e => { if (e.key === 'Enter') $('lp').focus(); });
+
+// ==== Page switching ====
+function page(name) {
+  document.querySelectorAll('.nav-i').forEach(n => n.classList.toggle('active', n.dataset.p === name));
+  document.querySelectorAll('.pg').forEach(p => p.classList.toggle('active', p.id === 'p-'+name));
+  ({ dashboard: loadDash, config: loadCfg, models: loadModels, kv: loadKV })[name]();
+}
+
+// ==== Dashboard ====
+async function loadDash() {
+  try {
+    const res = await api('/admin/kv/list');
+    const keys = res.data.keys.map(k => k.name);
+    const inited = keys.includes('INITED');
+    $('ds-st').innerHTML = `<div style="display:flex;gap:24px;flex-wrap:wrap">
+      <div><span class="sd ${inited?'on':'off'}"></span>KV: <strong>${inited?'Initialized':'Not initialized'}</strong></div>
+      <div><span class="sd ${keys.length?'on':'off'}"></span>Keys: <strong>${keys.length}</strong></div>
+    </div>`;
+    $('ds-keys').innerHTML = keys.length
+      ? keys.map(k => '<span class="bdg bdg-b" style="margin:2px">'+esc(k)+'</span>').join(' ')
+      : '<span style="color:var(--text2)">No keys. Click "Initialize KV" to start.</span>';
+  } catch(e) { $('ds-st').innerHTML = '<span style="color:var(--danger)">'+esc(e.message)+'</span>'; }
+}
+
+async function initKV() {
+  try { await api('/admin/init', {method:'POST'}); flushCache(); tt('KV initialized','success'); loadDash(); }
+  catch(e) { tt('Init failed: '+e.message,'error'); }
+}
+
+async function toggleMaintenance() {
+  try {
+    const res = await api('/admin/kv/MAINTENANCE_MODE');
+    const next = res.data.value ? '' : 'on';
+    await api('/admin/kv/MAINTENANCE_MODE', {method:'PUT', body:JSON.stringify({value:next})});
+    flushCache();
+    tt('Maintenance '+(next?'enabled':'disabled'),'success');
+    loadDash();
+  } catch(e) { tt('Failed: '+e.message,'error'); }
+}
+
+// ==== Config ====
+async function loadCfg() {
+  try {
+    const [a, ak, mm, msg] = await Promise.all([
+      api('/admin/kv/BASIC_AUTH').catch(()=>({data:{value:''}})),
+      api('/admin/kv/API_KEY').catch(()=>({data:{value:''}})),
+      api('/admin/kv/MAINTENANCE_MODE').catch(()=>({data:{value:''}})),
+      api('/admin/kv/MAINTENANCE_MESSAGE').catch(()=>({data:{value:''}})),
+    ]);
+    $('cfg-auth').value = a.data.value||'';
+    $('cfg-apikey').value = ak.data.value||'';
+    $('cfg-mm').value = mm.data.value||'';
+    $('cfg-msg').value = msg.data.value||'';
+  } catch(e) { tt('Load config failed: '+e.message,'error'); }
+}
+
+async function saveKV(key, value) {
+  try { await api('/admin/kv/'+key, {method:'PUT', body:JSON.stringify({value})}); flushCache(); tt(key+' saved','success'); }
+  catch(e) { tt('Save failed: '+e.message,'error'); }
+}
+
+async function saveMaintenance() {
+  try {
+    await api('/admin/kv/MAINTENANCE_MODE', {method:'PUT', body:JSON.stringify({value:val('cfg-mm')})});
+    await api('/admin/kv/MAINTENANCE_MESSAGE', {method:'PUT', body:JSON.stringify({value:val('cfg-msg')})});
+    flushCache();
+    tt('Maintenance config saved','success');
+  } catch(e) { tt('Save failed: '+e.message,'error'); }
+}
+
+// ==== Models ====
+let models = [], editIdx = -1;
+
+async function loadModels() {
+  try {
+    const res = await api('/admin/kv/AI_MODELS');
+    models = JSON.parse(res.data.value||'[]');
+  } catch { models = []; }
+  const tb = $('m-tb');
+  if (!models.length) { tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text2)">No models</td></tr>'; return; }
+  tb.innerHTML = models.map((m,i) => '<tr>'
+    +'<td><code>'+esc(m.id)+'</code></td>'
+    +'<td>'+esc(m.title||'-')+'</td>'
+    +'<td>'+(m.created?esc(new Date(m.created*1000).toLocaleString()):'-')+'</td>'
+    +'<td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(m.endpoint?.url||'')+'">'+esc(m.endpoint?.url||'-')+'</td>'
+    +'<td>'+esc(m.endpoint?.model||'-')+'</td>'
+    +'<td>'+(m.apiKeyRequired?'<span class="bdg bdg-w">Yes</span>':'<span class="bdg bdg-g">No</span>')+'</td>'
+    +'<td>'+(m.disabled?'<span class="bdg bdg-r">Disabled</span>':'<span class="bdg bdg-g">Enabled</span>')+'</td>'
+    +'<td class="tda"><button class="btn btn-o btn-sm" onclick="modelModal('+i+')">Edit</button><button class="btn btn-d btn-sm" onclick="delModel('+i+')">Delete</button></td>'
+    +'</tr>').join('');
+}
+
+function modelModal(idx=-1) {
+  editIdx = idx;
+  $('mo-m-t').textContent = idx>=0 ? 'Edit Model' : 'Add Model';
+  if (idx>=0) {
+    const m = models[idx];
+    $('mo-m-id').value = m.id||'';
+    $('mo-m-ti').value = m.title||'';
+    $('mo-m-cr').value = m.created?new Date(m.created*1000).toLocaleString():'-';
+    $('mo-m-url').value = m.endpoint?.url||'';
+    $('mo-m-m').value = m.endpoint?.model||'';
+    $('mo-m-ak').value = m.endpoint?.apiKey||'';
+    $('mo-m-kr').value = String(m.apiKeyRequired??false);
+    $('mo-m-d').value = String(m.disabled??false);
+  } else {
+    ['mo-m-id','mo-m-ti','mo-m-url','mo-m-m','mo-m-ak'].forEach(id => $(id).value='');
+    $('mo-m-cr').value = '';
+    $('mo-m-kr').value = 'false'; $('mo-m-d').value = 'false';
+  }
+  sh('mo-m');
+}
+
+async function saveModelModal() {
+  const id = val('mo-m-id').trim(), url = val('mo-m-url').trim(), model = val('mo-m-m').trim();
+  if (!id||!url||!model) { tt('ID, Endpoint and Model required','error'); return; }
+  const obj = {
+    id, title: val('mo-m-ti').trim()||undefined,
+    endpoint: { url, model, apiKey: val('mo-m-ak') },
+    created: editIdx>=0 ? models[editIdx].created : Math.floor(Date.now()/1000),
+    apiKeyRequired: val('mo-m-kr')==='true',
+    disabled: val('mo-m-d')==='true',
+  };
+  if (editIdx>=0) { models[editIdx] = obj; }
+  else {
+    if (models.some(m=>m.id===id)) { tt('Model ID exists','error'); return; }
+    models.push(obj);
+  }
+  try {
+    await api('/admin/kv/AI_MODELS', {method:'PUT', body:JSON.stringify({value:JSON.stringify(models)})});
+    flushCache(); tt('Model saved','success'); cls('mo-m'); loadModels();
+  } catch(e) { tt('Save failed: '+e.message,'error'); }
+}
+
+async function delModel(idx) {
+  if (!confirm('Delete "'+models[idx].id+'"?')) return;
+  models.splice(idx,1);
+  try {
+    await api('/admin/kv/AI_MODELS', {method:'PUT', body:JSON.stringify({value:JSON.stringify(models)})});
+    flushCache(); tt('Model deleted','success'); loadModels();
+  } catch(e) { tt('Delete failed: '+e.message,'error'); }
+}
+
+// ==== KV (no delete support) ====
+async function loadKV() {
+  const tb = $('kv-tb');
+  try {
+    const res = await api('/admin/kv/list');
+    const keys = res.data.keys;
+    if (!keys.length) { tb.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text2)">No keys</td></tr>'; return; }
+    tb.innerHTML = keys.map(k => '<tr>'
+      +'<td><code>'+esc(k.name)+'</code></td>'
+      +'<td style="max-width:350px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)" id="kv-'+esc(k.name)+'">'
+      +'<button class="btn btn-o btn-sm" onclick="previewKV(\''+esc(k.name)+'\')">View</button></td>'
+      +'<td class="tda"><button class="btn btn-o btn-sm" onclick="kvModal(\''+esc(k.name)+'\')">Edit</button></td>'
+      +'</tr>').join('');
+  } catch(e) { tb.innerHTML = '<tr><td colspan="3" style="color:var(--danger)">'+esc(e.message)+'</td></tr>'; }
+}
+
+async function previewKV(key) {
+  try {
+    const res = await api('/admin/kv/'+key);
+    const el = $('kv-'+key);
+    if (!el) return;
+    let v = res.data.value||'';
+    if (v.length>200) v = v.slice(0,200)+'...';
+    el.innerHTML = '<span style="font-family:monospace;font-size:12px">'+esc(v)+'</span>';
+  } catch(e) { tt('Preview failed: '+e.message,'error'); }
+}
+
+function kvModal(key='') {
+  $('mo-kv-t').textContent = key ? 'Edit Key' : 'Add Key';
+  $('mo-kv-k').value = key;
+  $('mo-kv-k').readOnly = !!key;
+  $('mo-kv-v').value = '';
+  if (key) { api('/admin/kv/'+key).then(r => { $('mo-kv-v').value = r.data.value||''; }).catch(()=>{}); }
+  sh('mo-kv');
+}
+
+async function saveKvModal() {
+  const k = val('mo-kv-k').trim(), v = $('mo-kv-v').value;
+  if (!k) { tt('Key required','error'); return; }
+  try {
+    await api('/admin/kv/'+k, {method:'PUT', body:JSON.stringify({value:v})});
+    flushCache(); tt('Key saved','success'); cls('mo-kv'); loadKV();
+  } catch(e) { tt('Save failed: '+e.message,'error'); }
+}
+</script>
+</body>
+</html>
